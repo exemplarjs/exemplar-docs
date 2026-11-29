@@ -44,17 +44,57 @@ The first book has no `format` attribute in the file, but the reader reports the
 
 ## What a DTD does to a document
 
-A DTD has three effects. The first two change what a reader reports; the third applies only when validation is on.
+A DTD has four effects. The first three change what a reader reports; the last applies only when validation is on.
 
 | A DTD can…                                    | Declared with              | Effect                                                                                     |
 | --------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------ |
 | Define entities                               | `<!ENTITY>`                | `&name;` in the document is replaced by the entity's text                                  |
 | Give attributes defaults and types            | `<!ATTLIST>`               | A missing attribute is reported with its default; an `ID` attribute identifies its element |
-| Declare content models and allowed attributes | `<!ELEMENT>`, `<!ATTLIST>` | None, unless [validation is on](/guide/external/validation)                                |
+| Declare that an element holds only elements   | `<!ELEMENT>`               | The whitespace between its children is [ignorable](#ignorable-whitespace)                  |
+| Declare content models and allowed attributes | `<!ELEMENT>`, `<!ATTLIST>` | Checked only when [validation is on](/guide/external/validation)                           |
 
 A DTD may declare the same entity, or the same attribute of an element, more than once. The first declaration is used.
 Each later one is reported to the [error handler](/guide/errors#handle-errors-yourself)'s `warning`, with the code
 `DTD_DUPLICATE_ENTITY` or `DTD_DUPLICATE_ATTRIBUTE`.
+
+## Ignorable whitespace
+
+When an element's declaration allows only child elements, as `<!ELEMENT catalog (book*)>` does, it cannot contain
+text, so the line breaks and indentation between its children are layout. The reader reports that whitespace as
+_ignorable_, whether or not it validates:
+
+```ts twoslash
+import { EventType } from '@exemplarjs/xml';
+
+const catalog = `<!DOCTYPE catalog [
+  <!ELEMENT catalog (book*)>
+  <!ELEMENT book (#PCDATA)>
+]>
+<catalog>
+  <book>Dune</book>
+</catalog>`;
+
+const reader = xml.createStreamReader(catalog);
+for (let type = reader.next(); type !== EventType.END_DOCUMENT; type = reader.next()) {
+  if (type === EventType.SPACE) console.log('SPACE', JSON.stringify(reader.text()));
+  if (type === EventType.CHARACTERS) console.log('CHARACTERS', JSON.stringify(reader.text()));
+}
+// SPACE "\n  "
+// CHARACTERS "Dune"
+// SPACE "\n"
+```
+
+Each API reports it in its own way:
+
+| API                          | Ignorable whitespace                                    |
+| ---------------------------- | ------------------------------------------------------- |
+| The cursor and event objects | A `SPACE` event, not `CHARACTERS`                       |
+| SAX                          | A call to `ignorableWhitespace(text)`, not `characters` |
+| The XDM tree                 | No node                                                 |
+
+Whitespace in an element that may contain text, declared with `#PCDATA` or `ANY`, is text as usual, and so is all
+whitespace in a document without a DTD. Only declarations that were read count: an external DTD that the factory does
+not [load](#when-the-dtd-is-in-a-separate-file) declares nothing.
 
 ## When `&nbsp;` is rejected
 

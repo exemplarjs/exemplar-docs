@@ -42,6 +42,7 @@ See [Writing XML](/guide/writing/#write-empty-elements-comments-and-other-conten
 | `escaping`             | `'roundTrip'` or `'minimal'` | `'roundTrip'` | `'roundTrip'` escapes every character that parsing would otherwise alter; `'minimal'` escapes only what XML requires |
 | `cdataSectionElements` | `string[]`                   | `[]`          | Elements whose text is written as CDATA sections                                                                     |
 | `characterMap`         | `Record<string, string>`     | `{}`          | Maps characters to replacement strings, which are written unescaped                                                  |
+| `normalizationForm`    | `string`                     | none          | Normalizes text and attribute values to `'NFC'`, `'NFD'`, `'NFKC'` or `'NFKD'`, except what `characterMap` replaces  |
 
 `cdataSectionElements` and `suppressIndentation` identify elements by qualified name as written, such as `'svg:text'`,
 or by namespace URI and local name, as in `'{http://www.w3.org/2000/svg}text'`.

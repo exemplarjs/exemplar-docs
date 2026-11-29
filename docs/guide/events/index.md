@@ -96,8 +96,8 @@ properties are read-only.
 
 ::: details Less common types
 
-- `SPACE` is whitespace between elements that a [validating](/guide/external/validation) reader identifies as layout
-  only. It has `text`.
+- `SPACE` is [ignorable whitespace](/guide/external/dtd#ignorable-whitespace): whitespace between the children of an
+  element that the DTD declares to hold only elements. It has `text`.
 - `ENTITY_REFERENCE` is an entity reference such as `&chapter;` left unexpanded, which happens when the factory has
   `replaceEntityReferences: false`. It has `name` and `text`.
 - `START_ENTITY` and `END_ENTITY` mark where the content of an expanded reference begins and ends. They are reported
