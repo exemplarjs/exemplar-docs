@@ -145,6 +145,7 @@ The writer has a method for each of the other constructs in a document:
 | `writeCData('a < b')`                                 | `<![CDATA[a < b]]>`, text written without escaping      |
 | `writeDTD('<!DOCTYPE catalog SYSTEM "catalog.dtd">')` | The DOCTYPE, verbatim                                   |
 | `writeEntityRef('shop')`                              | `&shop;`, a reference to an entity the DOCTYPE declares |
+| `writeRaw('<b>new</b>')`                              | `<b>new</b>` as given, unescaped and unchecked          |
 
 A DOCTYPE goes after `writeStartDocument` and before the first element. The factory can also generate one: created
 with `doctypeSystem: 'catalog.dtd'`, it starts every document with a DOCTYPE that names the outermost element.

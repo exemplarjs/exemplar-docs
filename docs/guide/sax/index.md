@@ -347,7 +347,7 @@ belong to the same object.
 | `startElement(uri, localName, qName, attributes)` | A start tag                                                                  |
 | `endElement(uri, localName, qName)`               | An end tag                                                                   |
 | `characters(text)`                                | Text, including the text of CDATA sections                                   |
-| `ignorableWhitespace(text)`                       | Whitespace between elements that a validating parser identifies as layout    |
+| `ignorableWhitespace(text)`                       | [Ignorable whitespace](/guide/external/dtd#ignorable-whitespace)             |
 | `processingInstruction(target, data)`             | A processing instruction such as `<?print wide?>`                            |
 | `startPrefixMapping(prefix, uri)`                 | A namespace declaration, before the start tag that declares it               |
 | `endPrefixMapping(prefix)`                        | The end of that declaration's element                                        |

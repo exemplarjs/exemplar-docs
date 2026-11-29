@@ -53,6 +53,8 @@ In this sequence:
 
 - Attributes are not events. They are part of the start tag and are read while the cursor is at it.
 - Whitespace between elements is text, reported as `CHARACTERS` events like any other text. Most loops ignore it.
+  In an element that the DTD declares to hold only elements, it is
+  [`SPACE`](/guide/external/dtd#ignorable-whitespace) instead.
 - An empty element such as `<br/>` is two events: a `START_ELEMENT` immediately followed by an `END_ELEMENT`.
 
 Most code handles only these five event types. Comments, processing instructions and the other constructs have types

@@ -226,6 +226,7 @@ The tree holds what the XPath data model represents, which is not everything in 
 | Elements, attributes, text           | Kept                                                                   |
 | Comments and processing instructions | Kept                                                                   |
 | Whitespace between elements          | Kept, as text nodes                                                    |
+| Ignorable whitespace                 | Dropped                                                                |
 | `<![CDATA[ … ]]>` sections           | Become ordinary text, joined with the text around them                 |
 | Entity references such as `&shop;`   | Replaced by their text                                                 |
 | `xmlns` declarations                 | Not attributes. Each element records its in-scope namespaces           |
@@ -286,7 +287,9 @@ An attribute in a namespace takes the namespace as a second argument, so `xml:la
 
 The line breaks and indentation between elements are text nodes. In the catalog from
 [Getting started](/guide/xpath/), `children()` of the `catalog` element returns seven nodes: three `book` elements and
-the four whitespace text nodes around them. Filter by `kind`, or use a path, which selects elements by name.
+the four whitespace text nodes around them. Filter by `kind`, or use a path, which selects elements by name. When a DTD
+declares that an element holds only elements, as `<!ELEMENT catalog (book*)>` does, the whitespace between its
+children is [ignorable](/guide/external/dtd#ignorable-whitespace) and the tree has no node for it.
 
 ```ts twoslash
 import { NodeKind } from '@exemplarjs/xdm';

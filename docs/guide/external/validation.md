@@ -217,10 +217,10 @@ always reported then. If nothing from an invalid document may be used, read it t
 build a tree.
 
 ::: tip Ignorable whitespace
-A validator can identify whitespace that cannot be content. Between the books of the catalog above, the line breaks
-and indentation are formatting only, because the content model of `catalog` allows nothing but `book` elements. A
-validating cursor reports such whitespace as a `SPACE` event, not `CHARACTERS`, and SAX calls `ignorableWhitespace`,
-so it can be skipped safely.
+Between the books of the catalog above, the line breaks and indentation are formatting only, because the content
+model of `catalog` allows nothing but `book` elements. The cursor reports such whitespace as a `SPACE` event, not
+`CHARACTERS`, and SAX calls `ignorableWhitespace`, so it can be skipped safely. This needs only the DTD, not a
+validator; see [Ignorable whitespace](/guide/external/dtd#ignorable-whitespace).
 :::
 
 ## When the DTD cannot be read
