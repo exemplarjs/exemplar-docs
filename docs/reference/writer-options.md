@@ -37,12 +37,12 @@ See [Writing XML](/guide/writing/#write-empty-elements-comments-and-other-conten
 
 ### Text and escaping
 
-| Option                 | Type                         | Default       | What it does                                                                                                         |
-| ---------------------- | ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `escaping`             | `'roundTrip'` or `'minimal'` | `'roundTrip'` | `'roundTrip'` escapes every character that parsing would otherwise alter; `'minimal'` escapes only what XML requires |
-| `cdataSectionElements` | `string[]`                   | `[]`          | Elements whose text is written as CDATA sections                                                                     |
-| `characterMap`         | `Record<string, string>`     | `{}`          | Maps characters to replacement strings, which are written unescaped                                                  |
-| `normalizationForm`    | `string`                     | none          | Normalizes text and attribute values to `'NFC'`, `'NFD'`, `'NFKC'` or `'NFKD'`, except what `characterMap` replaces  |
+| Option                 | Type                                   | Default       | What it does                                                                                                         |
+| ---------------------- | -------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `escaping`             | `'roundTrip'` or `'minimal'`           | `'roundTrip'` | `'roundTrip'` escapes every character that parsing would otherwise alter; `'minimal'` escapes only what XML requires |
+| `cdataSectionElements` | `string[]`                             | `[]`          | Elements whose text is written as CDATA sections                                                                     |
+| `characterMap`         | `Record<string, string>`               | `{}`          | Maps characters to replacement strings, which are written unescaped                                                  |
+| `normalizationForm`    | `'NFC'`, `'NFD'`, `'NFKC'` or `'NFKD'` | none          | Normalizes text and attribute values to this Unicode form, except what `characterMap` replaces                       |
 
 `cdataSectionElements` and `suppressIndentation` identify elements by qualified name as written, such as `'svg:text'`,
 or by namespace URI and local name, as in `'{http://www.w3.org/2000/svg}text'`.
@@ -94,7 +94,8 @@ const writer = output.createStreamWriter(sink, { encoding: 'ISO-8859-1' });
 
 A character that the encoding cannot represent is written as a character reference in text and attribute values;
 elsewhere, such as in a name or a comment, it raises `WRITE_ENCODING`. Requesting an encoding that has no encoder throws
-an `InvalidArgumentError` when the writer is created. See [Writing XML](/guide/writing/#choose-an-encoding).
+an `InvalidArgumentError` when the writer is created; `hasEncoder(name)`, from `@exemplarjs/writer`, reports whether
+there is one. See [Writing XML](/guide/writing/#choose-an-encoding).
 
 ## Destinations
 

@@ -342,6 +342,25 @@ Lines and columns are 1-based. A location also has an `offset`, the 0-based posi
 and the `systemId`, the document's URI, when [the source specifies one](/guide/sources#why-the-system-id-matters).
 Columns and offsets are counted in UTF-16 code units, so they match `string.length` and `string.slice`.
 
+At a start tag, `attributeValueLocation` gives the position of an attribute's value, or of one character in it. For a
+tag written over two lines, this finds where the note mentions chips:
+
+```xml
+<book id="b1"
+  note="Fish &amp; Chips"/>
+```
+
+```ts twoslash
+const reader = xml.createStreamReader(source);
+reader.nextTag();
+
+const chips = reader.attributeValue(1).indexOf('Chips'); // 7 in the value, 11 in the source
+reader.attributeValueLocation(1, chips); // { line: 2, column: 20, offset: 33 }
+```
+
+The index counts characters of the value as the reader reports it, with references replaced. For an attribute the DTD
+supplies by default, which is not in the document, the result is `undefined`.
+
 The errors a reader throws carry the same four values.
 [Errors and locations](/guide/errors#find-where-an-event-is) has a full example.
 
@@ -359,6 +378,7 @@ Every accessor describes the current event. A parameter named `i` is a 0-based i
 | `attribute(localName, namespaceURI?)`                                  | An attribute's value by name, or `undefined`                               | A start tag                         |
 | `attributeCount()`                                                     | The number of attributes                                                   | A start tag; 0 elsewhere            |
 | `attributeValue(i)`                                                    | An attribute's value                                                       | A start tag                         |
+| `attributeValueLocation(i, valueIndex?)`                               | The position of an attribute's value, or of a character in it              | A start tag                         |
 | `attributeLocalName(i)`, `attributePrefix(i)`, `attributeNamespace(i)` | The parts of an attribute's name                                           | A start tag                         |
 | `attributeName(i)`                                                     | An attribute's name as written                                             | A start tag                         |
 | `attributeType(i)`                                                     | The type the DTD declares for the attribute; `CDATA` when it declares none | A start tag                         |

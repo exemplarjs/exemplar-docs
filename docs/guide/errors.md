@@ -269,6 +269,8 @@ A few parts have their own error class:
 
 - **XPath** throws an `XPathException`, with the standard XPath error codes.
   [Getting started with XPath](/guide/xpath/#handle-errors) covers it.
+- **XSLT** throws an `XsltException`, a kind of `XPathException` whose location is in the stylesheet.
+  [Messages and errors](/guide/xslt/messages#read-an-error) covers it.
 - **The writer** throws a `WriterError` when asked to write output that is not XML.
   [Writing XML](/guide/writing/) covers it.
 - **A synchronous reader** throws an `AsyncReaderRequiredError` when it is given an

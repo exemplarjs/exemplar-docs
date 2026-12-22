@@ -99,7 +99,7 @@ const xml = new XMLInputFactory({
 });
 ```
 
-It runs on Node, Deno and Bun. Set the `systemId` of each source, as in the first example: a relative URI such as
+It runs on Node and Bun. Set the `systemId` of each source, as in the first example: a relative URI such as
 `catalog.dtd` is resolved against the document's own URI.
 
 ## Fetch over HTTP

@@ -272,8 +272,10 @@ A write method throws a `WriterError` with one of these codes. Most are raised o
 
 ## XPath
 
-XPath errors are thrown as an `XPathException`, whose `code` is one of the standard XPath codes. exemplar adds no codes
-of its own. The prefix of a code identifies the kind of error:
+XPath errors are thrown as an `XPathException`, whose `code` is one of the standard XPath codes, or `Q{uri}local` for a
+code that the expression passes to `error()`. exemplar adds one of its own, `STACK_OVERFLOW`, for calls nested deeper
+than the JavaScript stack allows. The prefix of a standard code
+identifies the kind of error:
 
 | Codes   | Kind                | Raised                       |
 | ------- | ------------------- | ---------------------------- |
@@ -302,6 +304,51 @@ such as `FORG0001` from a failed cast. `XPathErrorCode`, exported by both `@exem
 names the codes: `XPathErrorCode.UNDECLARED_NAME` is `'XPST0008'`. See
 [Getting started with XPath](/guide/xpath/#handle-errors).
 
+## XSLT
+
+Compiling or running a stylesheet throws an `XsltException`, which extends `XPathException`. Its `code` is one of the
+XPath codes above, or one of XSLT's:
+
+| Codes   | Kind                                                                              | Raised         |
+| ------- | --------------------------------------------------------------------------------- | -------------- |
+| `XTSE…` | Static error                                                                      | At compilation |
+| `XTDE…` | Dynamic error                                                                     | During a run   |
+| `XTTE…` | Type error                                                                        | During a run   |
+| `XTMM…` | Raised by `xsl:message` or `xsl:assert`                                           | During a run   |
+| `Q{…}…` | An error of the stylesheet's own, from `error()` or the `error-code` of a message | During a run   |
+
+The most common codes:
+
+| Code       | Meaning                                                                              |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `XTSE0010` | An element is not allowed where it is, or a required attribute is missing            |
+| `XTSE0090` | An attribute is not allowed on its element                                           |
+| `XTSE0165` | A module named by `xsl:import` or `xsl:include` cannot be read                       |
+| `XTSE0650` | `xsl:call-template` names a template that does not exist                             |
+| `XTSE3000` | No package matches an `xsl:use-package`                                              |
+| `XTDE0040` | The run is to start at a named template that does not exist or is private            |
+| `XTDE0050` | A required stylesheet parameter was not supplied                                     |
+| `XTDE1420` | An [external function](/guide/xslt/javascript#when-a-function-throws) threw an error |
+| `XTDE0700` | A required template parameter was given no value                                     |
+| `SENR0001` | A map, function or attribute was returned where the result is a document             |
+| `XTDE1490` | Two results are written to the same URI                                              |
+| `XTTE0590` | A parameter's value does not match its declared type                                 |
+| `XTMM9000` | `xsl:message` ended the run, with no code of its own                                 |
+| `XTMM9001` | An assertion failed                                                                  |
+
+exemplar has codes of its own for conditions the standard does not cover. `ExemplarErrorCode`, exported by
+`@exemplarjs/xslt`, names them:
+
+| Code                           | Meaning                                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `EXTERNAL_FUNCTIONS_NOT_BOUND` | The run's `externalFunctions` do not match the functions the stylesheet declares                                                    |
+| `PROMISE_NOT_AWAITED`          | A promise arrived [where even an asynchronous run cannot wait](/guide/xslt/javascript#asynchronous-functions), such as in a pattern |
+| `RESULT_DOCUMENTS_DROPPED`     | A warning: `xsl:result-document` wrote results, and the run has no `resultDocumentHandler`                                          |
+| `PARAMETERS_NOT_DECLARED`      | A warning: `parameters` or `staticParameters` has names the stylesheet does not declare                                             |
+| `STACK_OVERFLOW`               | Templates or functions are nested deeper than the JavaScript stack allows                                                           |
+
+See [Messages and errors](/guide/xslt/messages).
+
 ## Other errors
 
 API misuse throws one of these errors, which carry no code. See
@@ -313,5 +360,5 @@ API misuse throws one of these errors, which carry no code. See
 | `IllegalStateError`        | A method is called in a state that does not permit it, such as `elementText()` when the current event is not a start tag |
 | `RangeError`               | A position is out of range, or a number exceeds the range of the requested type                                          |
 | `AsyncReaderRequiredError` | A synchronous reader encounters a resolver or source that returns its result asynchronously                              |
-| `PromiseNotAwaitedError`   | A synchronous XPath evaluation encounters a resolver that returns a promise                                              |
+| `PromiseNotAwaitedError`   | A synchronous XPath evaluation, or a synchronous XSLT method, encounters a resolver or function that returns a promise   |
 | `DOMException`             | A DOM operation is not allowed, with the standard DOM error names                                                        |

@@ -46,7 +46,7 @@ import { XPathCompiler } from '@exemplarjs/xpath';
 const compiler = new XPathCompiler({ baseURI: 'file:///data/' });
 // ---cut---
 compiler.compile('doc("books.xml")//title').evaluateStrings();
-// XPathException: FODC0002: No resolver supplies file:///data/books.xml
+// XPathException: FODC0002: No resolver supplies file:///data/books.xml at line 1, column 1
 ```
 
 The XML reader uses the same resolvers for the external resources that a document references; [Resolvers and
@@ -54,7 +54,7 @@ access](/guide/external/resolvers) describes them in full.
 
 ## Read files
 
-`fileResolver` reads files below one directory, its `root`, on Node, Deno and Bun. A URI that resolves outside the root
+`fileResolver` reads files below one directory, its `root`, on Node and Bun. A URI that resolves outside the root
 is declined, so `doc("../secrets.xml")` fails in the same way as a file that does not exist.
 
 ```ts twoslash
@@ -99,7 +99,7 @@ End a directory's URI with `/`; otherwise its last segment is replaced, not exte
 URI raises an error:
 
 ```text
-FODC0002: "books.xml" is relative, and there is no static base URI to resolve it against
+FODC0002: "books.xml" is relative, and there is no static base URI to resolve it against at line 1, column 1
 ```
 
 ## Read over the network
@@ -118,7 +118,7 @@ const resources = { uriResolver: fetchResolver() };
 await total.evaluateNumberAsync(null, { resources }); // 20.5
 ```
 
-Every evaluation method except `select` has an `Async` counterpart, such as `evaluateStringsAsync` and
+Every evaluation method has an `Async` counterpart, such as `evaluateStringsAsync` and
 `selectNodesAsync`, which takes the same arguments and returns a promise of the same result.
 
 The `Async` methods fetch in parallel where they can: before evaluation starts, they request every URI that appears in
@@ -127,9 +127,9 @@ resource is available.
 
 ::: warning
 The synchronous methods throw a `PromiseNotAwaitedError`, a subclass of `TypeError` exported by `@exemplarjs/xpath`,
-when a resolver returns a promise:
-`A resolver answered with a promise, which only evaluateAsync and the other asynchronous methods wait for`. The `Async`
-methods work with synchronous and asynchronous resolvers alike, so use them when the resolver is not known in advance.
+when a resolver returns a promise: `A resolver returned a promise, which only the asynchronous methods await`.
+The `Async` methods work with synchronous and asynchronous resolvers alike, so use them when the resolver is not
+known in advance.
 :::
 
 `fetchResolver` fetches any URL that the expression names. Do not combine it with untrusted expressions.
@@ -213,7 +213,7 @@ URI members are read through the `uriResolver`, so both resolvers are needed her
 ### A directory as a collection
 
 `directoryCollections` maps a directory's URI to the collection of the files in it, in name order. Like `fileResolver`,
-it lists nothing outside its `root`, and it runs on Node, Deno and Bun.
+it lists nothing outside its `root`, and it runs on Node and Bun.
 
 ```ts twoslash
 import { fileResolver } from '@exemplarjs/xml/resolvers/file';
@@ -287,6 +287,35 @@ const resources = {
 };
 ```
 
+## Run a stylesheet from an expression
+
+The function `transform` runs an [XSLT](/guide/xslt/) stylesheet and returns its results in a map. The processor is in a
+separate package, `@exemplarjs/xslt`, so add its function group to the compiler:
+
+```ts twoslash
+import { XPathCompiler } from '@exemplarjs/xpath';
+import { transformFunctions } from '@exemplarjs/xslt';
+
+const compiler = new XPathCompiler({ functions: [transformFunctions] });
+
+const list = compiler.compile(
+  `transform(map {
+    "stylesheet-text": $stylesheet,
+    "source-node": .,
+    "stylesheet-params": map { QName("", "genre"): "fiction" }
+  })?output//li`,
+  { variables: { stylesheet: 'xs:string' } }
+);
+
+list.evaluateStrings(doc, { variables: { stylesheet } }); // ['Dune', 'Emma']
+```
+
+The principal result is under the key `output`, as a document. Add `"delivery-format": "serialized"` to have it as a
+string. A stylesheet can be named with `stylesheet-location` in place of its text, and is then read through the
+evaluation's `uriResolver`.
+
+To run a stylesheet from JavaScript, use the [XSLT compiler](/guide/xslt/) directly.
+
 ## Functions that are not available
 
 A few standard functions depend on facilities that exemplar does not have or deliberately withholds. They are defined,
@@ -295,7 +324,8 @@ so expressions that call them compile, but they return nothing or raise an error
 - `environment-variable` and `available-environment-variables` report no variables, so an expression cannot read the
   process environment or any secrets in it.
 - `load-xquery-module` raises an `XPathException` with the code `FOQM0006`, as there is no XQuery processor.
-- `transform` raises an `XPathException` with the code `FOXT0004`, as there is no XSLT processor.
+- `transform` raises an `XPathException` with the code `FOXT0004` until [an XSLT processor is
+  added](#run-a-stylesheet-from-an-expression).
 
 ## Next steps
 

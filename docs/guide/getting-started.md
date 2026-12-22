@@ -5,10 +5,11 @@ provides:
 
 - three streaming APIs for reading: a pull cursor, event objects and SAX;
 - two in-memory trees: a DOM, and an XDM tree queried with XPath 3.1;
+- XSLT 3.0, for transforming XML into HTML, JSON, text or other XML;
 - a streaming writer, and canonical XML;
 - DTD validation, XInclude and XML catalogs.
 
-It runs on Node, Deno, Bun and in browsers, and each part is a separate package.
+It runs on Node and Bun and in browsers, and each part is a separate package.
 
 This page covers installation and two examples: reading a document with the cursor, and querying one with XPath.
 
@@ -34,10 +35,6 @@ yarn add @exemplarjs/xml @exemplarjs/xdm @exemplarjs/xpath
 bun add @exemplarjs/xml @exemplarjs/xdm @exemplarjs/xpath
 ```
 
-```bash [deno]
-deno add npm:@exemplarjs/xml npm:@exemplarjs/xdm npm:@exemplarjs/xpath
-```
-
 :::
 
 The packages are released together under one version number. Install them all at the same version.
@@ -51,6 +48,7 @@ The packages are released together under one version number. Install them all at
 | `@exemplarjs/dom`           | A mutable DOM tree with the browser's DOM interface              |
 | `@exemplarjs/xdm`           | The XDM tree: compact, read-only, built for XPath                |
 | `@exemplarjs/xpath`         | XPath 3.1 queries                                                |
+| `@exemplarjs/xslt`          | XSLT 3.0 stylesheets                                             |
 | `@exemplarjs/writer`        | Writing XML                                                      |
 | `@exemplarjs/validation`    | Validating a document against its DTD                            |
 | `@exemplarjs/xinclude`      | XInclude: assembling a document from several files               |
@@ -147,6 +145,7 @@ The next five pages complete the introduction: [choosing a reading API](/guide/c
 | Read a large file without buffering it          | [Large files and streams](/guide/cursor/streams), then [One record at a time](/guide/cursor/records) |
 | Query a document                                | [Getting started with XPath](/guide/xpath/)                                                          |
 | Change a document                               | [Pipelines](/guide/pipelines)                                                                        |
+| Turn a document into HTML or JSON               | [Getting started with XSLT](/guide/xslt/)                                                            |
 | Write XML                                       | [Writing XML](/guide/writing/)                                                                       |
 | Validate a document                             | [Validating against a DTD](/guide/external/validation)                                               |
 | Read untrusted XML                              | [Untrusted input](/guide/production/security)                                                        |

@@ -112,7 +112,8 @@ interface as the browser DOM. See [Building and reading a DOM](/guide/dom/).
 
 **An XDM tree** also holds the whole document, in a compact read-only form designed for XPath: its nodes are held in
 typed arrays in document order, and all its text in one string. It is rarely traversed directly: XPath expressions are
-evaluated against it and return JavaScript values. See [Getting started with XPath](/guide/xpath/).
+evaluated against it and return JavaScript values. It is also the tree that XSLT stylesheets transform. See
+[Getting started with XPath](/guide/xpath/) and [Getting started with XSLT](/guide/xslt/).
 
 ## Which to pick
 
@@ -126,6 +127,8 @@ Choose by the task.
 - **Modifying a document and saving it.** For a document that fits in memory, a DOM tree is the most direct: modify
   the nodes, then serialize the tree. For a larger one, modify the events in a streaming
   [pipeline](/guide/pipelines).
+- **Turning a document into HTML, JSON or another XML format.** Build an XDM tree and transform it with an
+  [XSLT stylesheet](/guide/xslt/).
 - **Porting code from Java or another SAX library.** Keep the handlers and use SAX. New code is usually clearer with
   the cursor, where the loop decides what to read next.
 - **Keeping events after the reader advances.** Use event objects. Code that reads values and moves on can use the
@@ -157,4 +160,5 @@ DOM. The XDM tree is the data model that XPath 3.1 processors use. [Coming from 
 - [Factories and sources](/guide/sources): how readers are created, and the inputs they accept.
 - [Reading with the cursor](/guide/cursor/): the cursor in full.
 - [Getting started with XPath](/guide/xpath/): XDM trees and XPath queries.
+- [Getting started with XSLT](/guide/xslt/): transforming XDM trees with stylesheets.
 - [Pipelines](/guide/pipelines): how readers, tree builders and writers connect.

@@ -43,14 +43,15 @@ console.log(factory.options.limits.nameLength); // 1000
 The defaults are those of JDK 24. [Coming from Java](/reference/java#limits) maps each limit to its `jdk.xml` property.
 :::
 
-## Fixed limits in XPath
+## Fixed limits in XPath and XSLT
 
 These limits are fixed and not configurable.
 
-| What is limited                                                                  | Limit      | Error when exceeded |
-| -------------------------------------------------------------------------------- | ---------- | ------------------- |
-| Integers materialized by a range expression such as `1 to 20000000`              | 10 million | `XPDY0130`          |
-| Nesting of objects and arrays read by `parse-json`, `json-doc` and `json-to-xml` | 1,000 deep | `FOJS0001`          |
-| Arity of a function item                                                         | 1,048,576  | `FOAR0002`          |
+| What is limited                                                                  | Limit                     | Error when exceeded |
+| -------------------------------------------------------------------------------- | ------------------------- | ------------------- |
+| Integers materialized by a range expression such as `1 to 20000000`              | 10 million                | `XPDY0130`          |
+| Nesting of objects and arrays read by `parse-json`, `json-doc` and `json-to-xml` | 1,000 deep                | `FOJS0001`          |
+| Arity of a function item                                                         | 1,048,576                 | `FOAR0002`          |
+| Depth of recursion in functions and templates                                    | The JavaScript call stack | `STACK_OVERFLOW`    |
 
 A comparison against a range, such as `$x = (1 to 100000000)`, does not materialize the integers and is not limited.

@@ -277,35 +277,42 @@ try {
   if (error instanceof XPathException) {
     error.code; // 'XPST0008'
     error.description; // 'The variable $limit is not declared'
-    error.offset; // { start: 17, end: 23 }
-    error.position; // { line: 2, column: 3 }
+    error.location; // { line: 2, column: 3, offset: 17, endOffset: 23 }
     error.message; // 'XPST0008: The variable $limit is not declared at line 2, column 3'
   }
 }
 ```
 
-| Property      | What it holds                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------- |
-| `code`        | The standard XPath error code, the same in every XPath processor                          |
-| `description` | A description of the error                                                                |
-| `offset`      | For a static error, the start and end offsets of the error in the expression text, from 0 |
-| `position`    | For a static error, the line and column where it starts, counted from 1                   |
-| `message`     | The code, the description and the position combined                                       |
+| Property      | What it holds                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| `code`        | The standard XPath error code, or `Q{uri}local` for a code of your own passed to `error()` |
+| `description` | A description of the error                                                                 |
+| `location`    | Where the error is in the expression's text: `line`, `column`, `offset` and `endOffset`    |
+| `text`        | The expression's text                                                                      |
+| `message`     | The code, the description and the location combined                                        |
 
-A dynamic error has a code and a description, but no `offset` or `position`:
+`line` and `column` count from 1, `offset` and `endOffset` from 0, so `text.slice(offset, endOffset)` is the part of the
+expression at fault.
+
+A dynamic error has the same properties. Its location is where the part of the expression that failed starts, with
+`endOffset` equal to `offset`:
 
 ```ts twoslash
 import { XPathException } from '@exemplarjs/xpath';
 // ---cut---
 try {
-  compiler.compile('xs:date(//book[1]/title)').evaluateString(doc);
+  compiler.compile('//book[1] ! xs:date(title)').evaluateString(doc);
 } catch (error) {
   if (error instanceof XPathException) {
     error.code; // 'FORG0001'
     error.description; // '"Dune" is not a valid xs:date'
+    error.location; // { line: 1, column: 13, offset: 12, endOffset: 12 }
   }
 }
 ```
+
+`location` is `undefined` when no part of the expression is at fault: when `evaluateString` is given
+several items, for example, or when a value does not fit the declared type of a [variable](/guide/xpath/variables).
 
 `XPathErrorCode`, exported from `@exemplarjs/xpath`, has a named constant for each code:
 `error.code === XPathErrorCode.UNDECLARED_NAME` tests for `'XPST0008'`.
@@ -313,7 +320,7 @@ try {
 An incorrect call to the API, as opposed to an error in the expression, is not an `XPathException`. Passing a value
 for an undeclared variable, for example, throws an [`InvalidArgumentError`](/guide/errors#errors-in-your-own-code).
 
-The [error codes](/reference/error-codes) page lists the codes.
+The [error codes](/reference/error-codes#xpath) page lists the codes.
 
 ## What is supported
 
@@ -323,6 +330,23 @@ The whole XPath 3.1 language is supported, with every function in its standard l
 Functions that load other documents, such as `doc` and `collection`, read nothing unless the evaluation is given a
 resolver; see [Reading documents and collections](/guide/xpath/resources). A few functions, such as the one that reads
 environment variables, are [not available](/guide/xpath/resources#functions-that-are-not-available).
+
+### Expressions written for XPath 1.0
+
+Most XPath 1.0 expressions give the same result in 3.1. Some do not, because 3.1 checks types where 1.0 converted
+values: `'10' + 5` is an error, as is `string(//title)` when there are several titles. The compiler's
+`xpath10Compatible` option restores the behaviour of 1.0 for these:
+
+```ts twoslash
+import { XPathCompiler } from '@exemplarjs/xpath';
+
+const compatible = new XPathCompiler({ xpath10Compatible: true });
+
+compatible.compile('string(//title)').evaluateString(doc); // 'Dune': the first of the three
+compatible.compile("'10' + 5").evaluateNumber(); // 15
+```
+
+Use it to run existing expressions unchanged. The whole of XPath 3.1 is still available with it on.
 
 ## Next steps
 

@@ -1,18 +1,31 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { transformerTwoslash } from '@shikijs/vitepress-twoslash';
-import { defineConfig } from 'vitepress';
+import { type DefaultTheme, defineConfig } from 'vitepress';
+import { BENCHMARKS, CONFORMANCE, type Report, pageLink, reportPages } from './reports.ts';
 
 /** Declarations every code sample may use without setting them up, such as a factory or a source. */
 const SAMPLE_GLOBALS = readFileSync(new URL('samples.d.ts', import.meta.url), 'utf8');
+
+/** A report's sidebar: its pages, each with the pages in its folder below it, such as `qt3/fn` below `qt3`. */
+function reportSidebar(report: Report): DefaultTheme.SidebarItem[] {
+  const pages = reportPages(report);
+  const item = (page: (typeof pages)[number]): DefaultTheme.SidebarItem => {
+    const children = pages.filter((other) => path.posix.dirname(other.page) === page.page);
+    const link = { text: page.title, link: pageLink(report, page) };
+    return children.length === 0 ? link : { ...link, collapsed: true, items: children.map(item) };
+  };
+  return [{ text: report.title, items: pages.filter((page) => !page.page.includes('/')).map(item) }];
+}
 
 /** Set to build without type-checking the samples, as when exemplar's packages are not built. */
 const SKIP_SAMPLES = process.env.EXEMPLAR_DOCS_SKIP_SAMPLES === 'true';
 
 export default defineConfig({
   title: 'exemplar',
-  description: 'Conformant, fast XML for JavaScript: readers, DOM, XDM, XPath 3.1, writers and more.',
+  description: 'Conformant, fast XML for JavaScript: readers, DOM, XDM, XPath 3.1, XSLT 3.0, writers and more.',
   cleanUrls: true,
-  // The benchmark reports are rendered through `benchmarks/[version].md`, not as pages of their own.
+  // The reports are rendered through `benchmarks/[page].md` and `conformance/[page].md`, not as pages of their own.
   srcExclude: ['public/**'],
   lastUpdated: true,
   markdown: {
@@ -33,17 +46,21 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Reference', link: '/reference/options' },
+      { text: 'Conformance', link: '/conformance/' },
       { text: 'Benchmarks', link: '/benchmarks/' },
     ],
     // Each page's sections, two levels deep, under "On this page".
     outline: { level: [2, 3], label: 'On this page' },
     sidebar: {
+      '/benchmarks/': reportSidebar(BENCHMARKS),
+      '/conformance/': reportSidebar(CONFORMANCE),
       '/reference/': [
         {
           text: 'Options',
           items: [
             { text: 'Reader options', link: '/reference/options' },
             { text: 'Writer options', link: '/reference/writer-options' },
+            { text: 'XSLT options', link: '/reference/xslt-options' },
             { text: 'Limits', link: '/reference/limits' },
           ],
         },
@@ -52,6 +69,7 @@ export default defineConfig({
           items: [
             { text: 'Error codes', link: '/reference/error-codes' },
             { text: 'XPath functions', link: '/reference/xpath-functions' },
+            { text: 'XSLT elements and functions', link: '/reference/xslt' },
             { text: 'Coming from Java', link: '/reference/java' },
           ],
         },
@@ -132,6 +150,26 @@ export default defineConfig({
             { text: 'Regular expressions and collations', link: '/guide/xpath/text' },
             { text: 'Serializing results', link: '/guide/xpath/serialize' },
             { text: 'Smaller bundles', link: '/guide/xpath/bundles' },
+          ],
+        },
+        {
+          text: 'XSLT',
+          items: [
+            { text: 'Getting started with XSLT', link: '/guide/xslt/' },
+            { text: 'Writing a stylesheet', link: '/guide/xslt/stylesheets' },
+            { text: 'Getting the result', link: '/guide/xslt/results' },
+            { text: 'Passing parameters', link: '/guide/xslt/parameters' },
+          ],
+        },
+        {
+          text: 'XSLT in depth',
+          items: [
+            { text: 'Modules and packages', link: '/guide/xslt/modules' },
+            { text: 'Reading and writing several documents', link: '/guide/xslt/documents' },
+            { text: 'Calling JavaScript functions', link: '/guide/xslt/javascript' },
+            { text: 'Asynchronous transforms', link: '/guide/xslt/async' },
+            { text: 'Templates and functions as entry points', link: '/guide/xslt/entry-points' },
+            { text: 'Messages and errors', link: '/guide/xslt/messages' },
           ],
         },
         {

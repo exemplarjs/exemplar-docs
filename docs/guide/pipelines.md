@@ -165,6 +165,28 @@ See [Large files and streams](/guide/cursor/streams) for the asynchronous cursor
 When writing to a file or a network stream, finish with `await writer.close()`. Its promise settles when the stream
 has accepted all of the writer's output.
 
+## Transform with a stylesheet
+
+An [XSLT stylesheet](/guide/xslt/) can sit between a tree and a writer. Any reader above can build its input, and its
+result goes to a stream writer without being built as a tree:
+
+```ts twoslash
+import { StringSink, XMLOutputFactory } from '@exemplarjs/writer';
+import { XdmDocumentBuilder } from '@exemplarjs/xdm';
+import { XsltCompiler } from '@exemplarjs/xslt';
+// ---cut---
+const reader = xml.createStreamReader(source);
+const document = new XdmDocumentBuilder().parse(reader);
+
+const sink = new StringSink();
+const writer = new XMLOutputFactory().createStreamWriter(sink);
+writer.writeStartDocument();
+new XsltCompiler().compile(stylesheet).transformToWriter(writer, document);
+writer.writeEndDocument();
+```
+
+Unlike the changes above, a stylesheet needs the whole input in memory.
+
 ## Next steps
 
 The rest of the guide covers one API at a time, and each group can be read independently.
@@ -173,5 +195,6 @@ The rest of the guide covers one API at a time, and each group can be read indep
 - [Dropping content with filters](/guide/cursor/filters) and
   [Changing content with delegates](/guide/cursor/delegates): changes made on a cursor.
 - [SAX filters](/guide/sax/filters): changes made between a SAX parser and its handler.
+- [Getting started with XSLT](/guide/xslt/): changes described by rules in a stylesheet.
 - [Changing events with a generator](/guide/events/generators): changes made to event objects.
 - [Copying and changing documents](/guide/writing/copying): the writer as the ending.

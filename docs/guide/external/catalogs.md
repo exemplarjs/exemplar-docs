@@ -159,7 +159,7 @@ differently: when it cannot be read it is skipped, and the search continues.
 
 ## Run where there is no file system
 
-On Node, Deno and Bun, the catalog reads `file:` URIs itself. In a browser, or any other runtime without a file
+On Node and Bun, the catalog reads `file:` URIs itself. In a browser, or any other runtime without a file
 system, pass a `read` function. It is called with a URI, both for catalog files and for the resources they map to,
 and returns the content or `undefined`.
 

@@ -3,7 +3,13 @@
   // Oxlint's correctness rules, and the rules below; the site's code is its config, theme and data loaders.
   "categories": { "correctness": "error" },
   "options": { "typeAware": true },
-  "ignorePatterns": ["**/node_modules/", "docs/.vitepress/dist/", "docs/.vitepress/cache/", "docs/public/benchmarks/"],
+  "ignorePatterns": [
+    "**/node_modules/",
+    "docs/.vitepress/dist/",
+    "docs/.vitepress/cache/",
+    "docs/public/benchmarks/",
+    "docs/public/conformance/"
+  ],
   "rules": {
     "no-unused-vars": "error",
     "no-var": "error",

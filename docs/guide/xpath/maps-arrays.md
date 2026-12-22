@@ -292,7 +292,7 @@ there.
 ```ts twoslash
 import type { XdmFunction } from '@exemplarjs/xdm';
 
-const [double] = compiler.compile('function($n) { $n * 2 }').evaluate() as [XdmFunction];
+const double = compiler.compile('function($n) { $n * 2 }').evaluate().at(0) as XdmFunction;
 double.arity; // 1
 
 const call = compiler.compile('$f(10)', {

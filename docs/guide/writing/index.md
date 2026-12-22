@@ -115,6 +115,7 @@ The checks reject, among others:
 - a second outermost element, or text outside the outermost element
 - `--` in a comment, and `]]>` in a CDATA section
 - a prefix that no namespace declaration covers
+- a character that XML does not allow, such as most control characters
 
 [Error codes](/reference/error-codes) lists the codes. `checkWellFormedness: false` on the factory turns these checks
 off, except that an attribute or a namespace declaration must still directly follow its start tag.
