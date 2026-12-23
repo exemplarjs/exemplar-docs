@@ -14,7 +14,8 @@
     // pnpm rewrites these itself.
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
-    // Benchmark reports, written by exemplar-tests' release job.
-    "docs/public/benchmarks/"
+    // The reports, copied in by exemplar's release workflow as exemplar-tests writes them.
+    "docs/public/benchmarks/",
+    "docs/public/conformance/"
   ]
 }

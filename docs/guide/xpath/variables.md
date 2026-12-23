@@ -64,7 +64,7 @@ for zero or more, `+` for one or more.
 | `'xs:string*'`                                | Any number of strings | An array of strings, one string, or `null`                                |
 | `'xs:string+'`                                | One or more strings   | An array of strings, or one string                                        |
 | `'element()'`                                 | One element           | `XdmNode`                                                                 |
-| `'node()*'`                                   | Any number of nodes   | An array of `XdmNode`s                                                    |
+| `'node()*'`                                   | Any number of nodes   | An array of `XdmNode`s, or an `XdmValue` of nodes from `evaluate`         |
 | `'map(*)'`                                    | A map                 | A `Map` or a plain object                                                 |
 | `'item()*'`                                   | Any sequence          | Anything in the table [below](#how-javascript-values-become-xpath-values) |
 
@@ -122,15 +122,16 @@ With an array of names, TypeScript checks the names but accepts any value.
 
 The same rules are enforced at run time, for callers that are not type-checked.
 
-| Error                                                   | Thrown                                                                 |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| A string that does not parse as the declared type       | `XPathException`, code `FORG0001`: `"ten" is not a valid xs:decimal`   |
-| A value of another type, such as a number for a string  | `XPathException`, code `XPTY0004`                                      |
-| Too many or too few values, or none where one is needed | `XPathException`, code `XPTY0004`                                      |
-| A variable that was not declared                        | `InvalidArgumentError`: `The variable $min is not declared`            |
-| A value XPath has no type for                           | `InvalidArgumentError`: `… has no XPath value; add a converter for it` |
+| Error                                                   | Thrown                                                                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A string that does not parse as the declared type       | `XPathException`, code `FORG0001`: `The variable $max: "ten" is not a valid xs:decimal` |
+| A value of another type, such as a number for a string  | `XPathException`, code `XPTY0004`                                                       |
+| Too many or too few values, or none where one is needed | `XPathException`, code `XPTY0004`                                                       |
+| A variable that was not declared                        | `InvalidArgumentError`: `The variable $min is not declared`                             |
+| A declared variable left out of `variables`             | `InvalidArgumentError`: `The variable $max was given no value`                          |
+| A value XPath has no type for                           | `InvalidArgumentError`: `The variable $max: an instance of Set has no XPath value; …`   |
 
-An untyped variable that is given no value is the empty sequence, not an error.
+An untyped variable given `null` or `undefined` is the empty sequence, not an error.
 
 ## How JavaScript values become XPath values
 
@@ -139,7 +140,7 @@ For an untyped variable, or one declared `item()*`, each JavaScript value is con
 | JavaScript value                   | XPath value                                                             |
 | ---------------------------------- | ----------------------------------------------------------------------- |
 | `string`                           | `xs:string`                                                             |
-| `number`                           | `xs:double`, even for a whole number                                    |
+| `number`                           | `xs:integer` for a whole number, `xs:double` for any other              |
 | `bigint`                           | `xs:integer`                                                            |
 | `boolean`                          | `xs:boolean`                                                            |
 | `Date`                             | `xs:dateTime` in UTC                                                    |
@@ -149,6 +150,8 @@ For an untyped variable, or one declared `item()*`, each JavaScript value is con
 | A `Map` or a plain object          | A map                                                                   |
 | An `XdmNode`                       | That node                                                               |
 | `XMLGregorianCalendar`, `Duration` | The [date, time or duration](/guide/xpath/dates) it holds               |
+| A `QName` from `@exemplarjs/xml`   | `xs:QName`                                                              |
+| An `XdmValue` from `evaluate`      | Its items, unchanged                                                    |
 | Any item from `evaluate`           | Itself, unchanged                                                       |
 
 Any other value, such as a function, a `Set` or an instance of an application class, throws an
@@ -173,7 +176,7 @@ A declared type is not only a check: it selects the XPath type a JavaScript valu
 ### Numbers
 
 A `number` is converted to the declared numeric type. This matters for money: a `number` passed to an `xs:decimal`
-variable becomes an exact decimal, while one passed to an untyped variable remains a floating-point `xs:double`.
+variable becomes an exact decimal, while a fraction passed to an untyped variable remains a floating-point `xs:double`.
 
 ```ts twoslash
 const typed = compiler.compile('$n + 0.2', { variables: { n: 'xs:decimal' } });
@@ -183,18 +186,24 @@ const untyped = compiler.compile('$n + 0.2', { variables: ['n'] });
 untyped.evaluateString(null, { variables: { n: 0.1 } }); // '0.30000000000000004'
 ```
 
-It also matters wherever XPath requires an integer. A `3` passed to an untyped variable is an `xs:double`, which is
-not accepted there:
+The type of an untyped number depends on its value: `3` is an `xs:integer`, and `3.5` an `xs:double`. The two differ in
+places, such as division by zero, which raises an error for integers and gives infinity for doubles:
 
 ```ts twoslash
-compiler.compile('1 to $n', { variables: ['n'] }).evaluateNumbers(null, { variables: { n: 3 } });
-// XPathException: XPTY0004: A range's ends must be integers, not xs:double
+const ratio = compiler.compile('$a div $b', { variables: ['a', 'b'] });
+ratio.evaluateNumber(null, { variables: { a: 1.5, b: 0 } }); // Infinity
+ratio.evaluateNumber(null, { variables: { a: 1, b: 0 } });
+// XPathException: FOAR0001: Decimal division by zero at line 1, column 1
 
-compiler.compile('1 to $n', { variables: { n: 'xs:integer' } }).evaluateNumbers(null, { variables: { n: 3 } }); // [1, 2, 3]
+const typedRatio = compiler.compile('$a div $b', { variables: { a: 'xs:double', b: 'xs:double' } });
+typedRatio.evaluateNumber(null, { variables: { a: 1, b: 0 } }); // Infinity
 ```
 
+Declare the type of a number that may or may not be whole, so that it is always the same.
+
 An `xs:integer` variable accepts only whole numbers. Passing `3.5` raises an `XPathException` with the code
-`XPTY0004`.
+`XPTY0004`. A whole number beyond `Number.MAX_SAFE_INTEGER` may already have lost digits, so it is an `xs:double` for an
+untyped variable; pass a `bigint` instead.
 
 ### Strings
 
@@ -259,8 +268,8 @@ size.evaluateNumber(null, { variables: { x: [[1, 2, 3]] } }); // 3
 
 The same rule applies to the values inside a map: `{ tags: ['a', 'b'] }` produces a `tags` entry that is a sequence of
 two strings, and `{ tags: [['a', 'b']] }` produces one that is an array. To be explicit without the nested brackets,
-construct the array with `XdmArray.of([...])` from `@exemplarjs/xdm`, which takes XPath values such as
-`XdmAtomicValue.string('a')`.
+construct the array with `XdmArray.of` from `@exemplarjs/xdm`. It takes a list of members, each itself a list of XPath
+values: `XdmArray.of([[XdmAtomicValue.string('a')], [XdmAtomicValue.string('b')]])`.
 
 In a sequence, `null` contributes no item, so `[1, null, 2]` is a sequence of two.
 

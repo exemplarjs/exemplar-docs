@@ -40,7 +40,7 @@ no group.
 | Context            | `position` `last` `static-base-uri` `default-collation` `default-language` `environment-variable` `available-environment-variables`                                                                                                                                                                                          |
 | Qualified names    | `QName` `resolve-QName` `prefix-from-QName` `local-name-from-QName` `namespace-uri-from-QName` `namespace-uri-for-prefix` `in-scope-prefixes`                                                                                                                                                                                |
 | Errors and tracing | `error` `trace`                                                                                                                                                                                                                                                                                                              |
-| XQuery and XSLT    | `load-xquery-module` `transform` (both [always raise an error](#not-available-or-limited))                                                                                                                                                                                                                                   |
+| XQuery and XSLT    | `transform` `load-xquery-module` (both [limited](#not-available-or-limited))                                                                                                                                                                                                                                                 |
 
 Constructor functions such as `xs:integer('5')` and `xs:date('2024-01-01')` are core too, for every built-in atomic
 type. See [Getting results](/guide/xpath/results) and [Regular expressions and collations](/guide/xpath/text).
@@ -63,7 +63,7 @@ See [Dates, times and durations](/guide/xpath/dates).
 
 `format-integer` `format-number` `format-dateTime` `format-date` `format-time`
 
-See [Dates, times and durations](/guide/xpath/dates).
+See [Dates, times and durations](/guide/xpath/dates) and [Getting results](/guide/xpath/results#format-numbers).
 
 ## regex
 
@@ -143,31 +143,30 @@ Operators such as `=` and `lt` always use the default collation, which is the co
 
 ## Not available or limited
 
-| Function or feature                                                                                            | What happens instead                                                               |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `environment-variable`, `available-environment-variables`                                                      | Report no variables, so an expression cannot read the process environment          |
-| `load-xquery-module`                                                                                           | Raises `FOQM0006`: there is no XQuery processor                                    |
-| `transform`                                                                                                    | Raises `FOXT0004`: there is no XSLT processor                                      |
-| `json-to-xml` with the `validate` option                                                                       | Raises `FOJS0004`: validation requires schema support                              |
-| `parse-json` and `json-to-xml` with the `liberal` option                                                       | The option is accepted, but only strict JSON is parsed                             |
-| `format-number` with a named decimal format                                                                    | Raises `FODF1280`: only the default decimal format exists                          |
-| `format-date`, `format-dateTime`, `format-time`: a calendar other than `AD` or `ISO`                           | Writes the Gregorian date after a `[Calendar: AD]` marker                          |
-| `format-date`, `format-dateTime`, `format-time`: a place                                                       | The place is ignored; timezones are written as offsets, never as names             |
-| `format-date`, `format-dateTime`, `format-time`: a language the runtime lacks, or number words outside English | Writes English after a `[Language: en]` marker                                     |
-| `format-integer` with words or ordinals                                                                        | Always English                                                                     |
-| `collation-key` with a Unicode (UCA) collation                                                                 | Raises `FOCH0004`; the codepoint and HTML case-insensitive collations produce keys |
-| A collation other than codepoint, HTML case-insensitive or Unicode (UCA)                                       | Raises `FOCH0002`                                                                  |
-| `function-lookup` in the lean entry                                                                            | Finds a function only when its group has been added                                |
-| A group inside a repeated group in a regular expression                                                        | Is reset on each repetition: `replace('ab', '((a)\|b)+', '[$2]')` returns `[]`     |
-| `schema-element()` and `schema-attribute()` tests                                                              | Raise `XPST0008`: schemas are not supported                                        |
+| Function or feature                                                                                            | What happens instead                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment-variable`, `available-environment-variables`                                                      | Report no variables, so an expression cannot read the process environment                                                                                 |
+| `load-xquery-module`                                                                                           | Raises `FOQM0006`: there is no XQuery processor                                                                                                           |
+| `transform`                                                                                                    | Raises `FOXT0004` unless the compiler is given [`transformFunctions`](/guide/xpath/resources#run-a-stylesheet-from-an-expression) from `@exemplarjs/xslt` |
+| `json-to-xml` with the `validate` option                                                                       | Raises `FOJS0004`: validation requires schema support                                                                                                     |
+| `parse-json` and `json-to-xml` with the `liberal` option                                                       | The option is accepted, but only strict JSON is parsed                                                                                                    |
+| `format-number` with a named decimal format                                                                    | Raises `FODF1280` unless the compiler's [`decimalFormats`](/guide/xpath/results#format-numbers) option has the name                                       |
+| `format-date`, `format-dateTime`, `format-time`: a calendar other than `AD` or `ISO`                           | Writes the Gregorian date after a `[Calendar: AD]` marker                                                                                                 |
+| `format-date`, `format-dateTime`, `format-time`: a place                                                       | The place is ignored; timezones are written as offsets, never as names                                                                                    |
+| `format-date`, `format-dateTime`, `format-time`: a language the runtime lacks, or number words outside English | Writes English after a `[Language: en]` marker                                                                                                            |
+| `format-integer` with words or ordinals                                                                        | Always English                                                                                                                                            |
+| A collation other than codepoint, HTML case-insensitive or Unicode (UCA)                                       | Raises `FOCH0002`                                                                                                                                         |
+| `function-lookup` in the lean entry                                                                            | Finds a function only when its group has been added                                                                                                       |
+| A group inside a repeated group in a regular expression                                                        | Is reset on each repetition: `replace('ab', '((a)\|b)+', '[$2]')` returns `[]`                                                                            |
+| `schema-element()` and `schema-attribute()` tests                                                              | Raise `XPST0008`: schemas are not supported                                                                                                               |
 
 ## Language support
 
-| Part of XPath 3.1                                                        | Supported                                                       |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| The whole XPath 3.1 grammar                                              | Yes; anything else raises `XPST0003`                            |
-| All axes, including `namespace::`                                        | Yes                                                             |
-| Maps, arrays, `?` lookups, inline functions, `=>`, `!`, `\|\|` and `let` | Yes                                                             |
-| Function items and higher-order functions                                | Yes                                                             |
-| Types from a schema                                                      | No: elements are `xs:untyped` and attributes `xs:untypedAtomic` |
-| XPath 1.0 compatibility mode                                             | No                                                              |
+| Part of XPath 3.1                                                        | Supported                                                                                              |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| The whole XPath 3.1 grammar                                              | Yes; anything else raises `XPST0003`                                                                   |
+| All axes, including `namespace::`                                        | Yes                                                                                                    |
+| Maps, arrays, `?` lookups, inline functions, `=>`, `!`, `\|\|` and `let` | Yes                                                                                                    |
+| Function items and higher-order functions                                | Yes                                                                                                    |
+| Types from a schema                                                      | No: elements are `xs:untyped` and attributes `xs:untypedAtomic`                                        |
+| XPath 1.0 compatibility mode                                             | Yes, with the compiler's [`xpath10Compatible`](/guide/xpath/#expressions-written-for-xpath-1-0) option |

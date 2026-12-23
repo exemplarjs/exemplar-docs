@@ -78,7 +78,7 @@ LIMIT_ELEMENT_DEPTH: Elements are nested more than 100 deep (1:301)
 | Billion laughs: unbounded entity expansion          | [Limits](/reference/limits) on the number and size of entities |
 | Deep nesting, very long names, very many attributes | A limit on each                                                |
 | [XInclude](/guide/external/xinclude)                | Off; `xi:include` is read as an ordinary element               |
-| XPath reading files with `doc()`                    | Nothing is read without a resolver                             |
+| XPath or XSLT reading files with `doc()`            | Nothing is read without a resolver                             |
 
 Each default holds until an option changes it. If trusted documents need a protocol allowed, keep a separate factory
 for untrusted ones.
@@ -176,6 +176,28 @@ Two features need care when the _expression_, or part of it, is untrusted.
 
 Untrusted _values_ are safe when passed as [variables](/guide/xpath/variables). Do not build an expression by string
 concatenation.
+
+## XSLT on untrusted input
+
+A stylesheet is a program. One from an untrusted source has everything the previous section describes, and more:
+
+- **It can run without end.** A stylesheet can loop or recurse for as long as it likes, and a run cannot be cancelled.
+  Run it in a worker thread that can be terminated.
+- **It reads what its resolvers allow.** The compiler's `resources` supply [modules](/guide/xslt/modules), and a run's
+  `resources` the [documents it reads](/guide/xslt/documents). Without them it reads nothing.
+- **It names its own outputs.** `xsl:result-document` writes no files, but the URIs passed to the
+  `resultDocumentHandler` come from the stylesheet. [Check them](/guide/xslt/documents#write-files-to-a-directory)
+  before using them as paths.
+- **It calls only the functions you supply.** Validate the arguments of [external
+  functions](/guide/xslt/javascript#what-a-stylesheet-can-reach).
+
+An untrusted _document_ cannot run code in your own stylesheet, unless the stylesheet passes text from it to
+`xsl:evaluate`, which runs a string as XPath. Its content does reach the result. HTML output escapes text and attribute
+values, with these exceptions to guard in the stylesheet:
+
+- the content of `script` and `style` elements, and text written with `disable-output-escaping`, is not escaped;
+- a URL copied into an `href` or `src` can be a `javascript:` URL;
+- `xsl:copy-of` copies elements as they are, `script` elements included.
 
 ## Trusted input: skip the checks
 

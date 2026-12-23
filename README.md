@@ -29,8 +29,10 @@ A pull request here checks format, lint, types and the site's links; `EXEMPLAR_D
 | ------------------------------ | -------------------------------------------------------------------------- |
 | `docs/guide/`                  | The guide: the introduction pages, then a folder per group in the sidebar  |
 | `docs/reference/`              | Lookup tables: options, limits, error codes, XPath functions and the like  |
-| `docs/benchmarks/`             | The benchmarks index, and one page per release's report                    |
-| `docs/public/benchmarks/`      | Each release's benchmark report, as exemplar-tests writes it               |
+| `docs/benchmarks/`             | A page for each page of the benchmark report                               |
+| `docs/conformance/`            | A page for each page of the conformance report                             |
+| `docs/public/benchmarks/`      | The current release's benchmark report, as exemplar-tests writes it        |
+| `docs/public/conformance/`     | The current release's conformance report, as exemplar-tests writes it      |
 | `docs/.vitepress/config.ts`    | Navigation, sidebar and the sample checks                                  |
 | `docs/.vitepress/samples.d.ts` | What every sample may use without setting it up: `xml`, `source` and so on |
 
@@ -48,9 +50,11 @@ const reader = xml.createStreamReader(source);
 ```
 ````
 
-## Benchmark reports
+## Reports
 
-exemplar's release workflow benchmarks each release, through exemplar-tests, and opens a pull request here that adds the report folder,
-`tools/bench/reports/` as it is, at `docs/public/benchmarks/<version>/`: `bench.md`, `bench.json` and `charts/`. Each
-version gets a page at `/benchmarks/<version>`, rendered from its `bench.md`, and the newest is linked from
-`/benchmarks/`.
+exemplar's release workflow benchmarks each release and runs the W3C suites against it, through exemplar-tests, and
+opens a pull request here that replaces the reports with the new ones, as exemplar-tests writes them:
+`tools/bench/reports/` at `docs/public/benchmarks/` and `tools/conformance/reports/conformance/` at
+`docs/public/conformance/`. `docs/.vitepress/reports.ts` serves each page of a report at `/benchmarks/` or
+`/conformance/`, with its links made to work on the site, and the home page and the navigation link to both. Earlier
+releases' reports are in this repository's history.

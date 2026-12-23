@@ -119,6 +119,25 @@ classes do not correspond one to one.
 | `javax.xml.datatype.Duration`                | `Duration` from `@exemplarjs/xdm`                                      | [Dates, times and durations](/guide/xpath/dates) |
 | `BigDecimal`, `new BigDecimal(text)`         | `Decimal` from `@exemplarjs/xdm`, `Decimal.from(text)`                 | [Getting results](/guide/xpath/results)          |
 
+### XSLT
+
+`javax.xml.transform` is XSLT 1.0 in the JDK, with the factory, the compiled stylesheet and the run as separate objects.
+exemplar has the first two, and passes a run's settings to each call.
+
+| Java                                                         | exemplar                                                                                 | Guide                                                          |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `TransformerFactory`                                         | `new XsltCompiler(options)` from `@exemplarjs/xslt`                                      | [Getting started with XSLT](/guide/xslt/)                      |
+| `factory.newTemplates(source)`, `Templates`                  | `compiler.compile(source)`, `XsltExecutable`                                             | [Getting started with XSLT](/guide/xslt/)                      |
+| `Transformer.transform(source, result)`                      | `transform`, `transformToDocument` or `transformToWriter`, by the result required        | [Getting the result](/guide/xslt/results)                      |
+| `transformer.setParameter(name, value)`                      | The `parameters` option of a run; `Q{uri}name` in place of `{uri}name`                   | [Passing parameters](/guide/xslt/parameters)                   |
+| `transformer.setOutputProperty(OutputKeys.INDENT, "yes")`    | The `serialization` option of a run: `{ indent: true }`                                  | [XSLT options](/reference/xslt-options#serialization-options)  |
+| `factory.setURIResolver`, for `xsl:import` and `xsl:include` | The compiler's `resources.uriResolver`                                                   | [Modules and packages](/guide/xslt/modules)                    |
+| `transformer.setURIResolver`, for `document()`               | The `resources` option of a run                                                          | [Reading and writing several documents](/guide/xslt/documents) |
+| `ErrorListener`                                              | The `listener` option of the compiler or a run                                           | [Messages and errors](/guide/xslt/messages)                    |
+| `TransformerException`, `TransformerConfigurationException`  | `XsltException`                                                                          | [Messages and errors](/guide/xslt/messages)                    |
+| Extension functions, called by Java class name               | `exemplar:external` functions, supplied to each run                                      | [Calling JavaScript functions](/guide/xslt/javascript)         |
+| `StreamSource`, `DOMSource`, `SAXSource`                     | An `XdmNode`, from any [connection to a tree builder](/guide/pipelines#every-connection) | [The XDM tree](/guide/xpath/tree)                              |
+
 ## Method names
 
 Accessors drop Java's `get` prefix; other methods keep their names.

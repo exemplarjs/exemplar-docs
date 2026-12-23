@@ -217,7 +217,7 @@ now.evaluateString(null, {
 ```
 
 `implicitTimezone` is an offset such as `'+02:00'`, or minutes east of UTC. It is a fixed offset, not an IANA zone name
-such as `Europe/Paris`; anything else throws a `RangeError`.
+such as `Europe/Paris`; anything else throws an `InvalidArgumentError`.
 
 The implicit timezone can change a result. Whether a date without a timezone equals the same date in UTC depends on it:
 

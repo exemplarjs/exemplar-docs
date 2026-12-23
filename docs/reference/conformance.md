@@ -21,7 +21,8 @@ the standards or from the JDK.
 | XQuery and XPath Data Model                                   | 3.1                                   | `@exemplarjs/xdm`                                   | [The XDM tree](/guide/xpath/tree)                            |
 | XPath                                                         | 3.1                                   | `@exemplarjs/xpath`                                 | [Getting started with XPath](/guide/xpath/)                  |
 | XPath and XQuery Functions and Operators                      | 3.1                                   | The [XPath functions](/reference/xpath-functions)   | [Getting started with XPath](/guide/xpath/)                  |
-| XSLT and XQuery Serialization                                 | 3.1                                   | `serialize` in XPath                                | [Serializing results](/guide/xpath/serialize)                |
+| XSLT and XQuery Serialization                                 | 3.1                                   | `serialize` in XPath, and the results of XSLT       | [Serializing results](/guide/xpath/serialize)                |
+| XSL Transformations (XSLT)                                    | 3.0                                   | `@exemplarjs/xslt`                                  | [Getting started with XSLT](/guide/xslt/)                    |
 
 [Coming from Java](/reference/java) maps the names of Java's XML APIs to exemplar's.
 
@@ -29,8 +30,9 @@ the standards or from the JDK.
 
 - XML Schema, RELAX NG and Schematron validation. In an XDM tree every element is `xs:untyped` and every attribute
   `xs:untypedAtomic`.
-- XSLT and XQuery. The XPath functions `transform` and `load-xquery-module` raise an error.
-- XPath 1.0 compatibility mode.
+- XQuery. The XPath function `load-xquery-module` raises an error.
+- Two optional features of XSLT 3.0: schema awareness and streaming. A stylesheet that uses streaming constructs runs on
+  in-memory trees; see [XSLT elements and functions](/reference/xslt#not-available-or-limited).
 - XPointer schemes other than `element()`, such as `xpointer()`.
 - The `<?oasis-xml-catalog?>` processing instruction.
 - DOM mutation events, and the newer browser DOM additions such as `append()` and `children`. `remove()` is implemented.
@@ -53,22 +55,23 @@ See [DTDs and entities](/guide/external/dtd).
 
 ## How conformance is tested
 
-| Test                                                              | Covers                      |
-| ----------------------------------------------------------------- | --------------------------- |
-| The packages' own tests, on Node and in Chromium, Firefox, WebKit | Every package               |
-| W3C XML Conformance Test Suite, on Node                           | Reading                     |
-| W3C XInclude, `xml:id` and DOM test suites                        | XInclude, `xml:id`, the DOM |
-| The examples in the Canonical XML recommendations                 | Canonical XML               |
+| Test                                                                       | Covers                      |
+| -------------------------------------------------------------------------- | --------------------------- |
+| The packages' own tests, on Node, Bun, Chromium, Firefox and WebKit        | Every package               |
+| W3C XML Conformance Test Suite, on Node, Bun, Chromium, Firefox and WebKit | Reading                     |
+| W3C XInclude, `xml:id` and DOM test suites                                 | XInclude, `xml:id`, the DOM |
+| The examples in the Canonical XML recommendations                          | Canonical XML               |
+| W3C test suite for XPath 3.1 (QT3)                                         | XPath and its functions     |
+| W3C XSLT 3.0 test suite                                                    | XSLT                        |
 
 ## Known differences from the standards
 
-| Area                       | Difference                                                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `upper-case`, `lower-case` | Use the runtime's Unicode case data, character by character, with no context rules such as the Greek final sigma                                |
-| Regular expressions        | A back-reference under the `i` flag compares by JavaScript's case folding, which differs for a few characters                                   |
-| Regular expressions        | A group inside a repeated group is reset on each repetition                                                                                     |
-| Unicode collations         | Are implemented with the runtime's `Intl.Collator`, so ordering follows the runtime's collation data; options it cannot honour are approximated |
-| `parse-json`               | Parses strict JSON only, regardless of the `liberal` option                                                                                     |
+| Area                | Difference                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Regular expressions | A back-reference under the `i` flag compares by JavaScript's case folding, which differs for a few characters                                   |
+| Regular expressions | A group inside a repeated group is reset on each repetition                                                                                     |
+| Unicode collations  | Are implemented with the runtime's `Intl.Collator`, so ordering follows the runtime's collation data; options it cannot honour are approximated |
+| `parse-json`        | Parses strict JSON only, regardless of the `liberal` option                                                                                     |
 
 ## Known differences from the JDK
 

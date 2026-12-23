@@ -122,21 +122,22 @@ summary.evaluateJS(doc);
 // ]
 ```
 
-It always returns an array, with one entry for each item. Items are converted by type:
+It always returns an array, with one entry for each item. `itemsToJS`, exported by `@exemplarjs/xpath`, does the same for
+an [`XdmValue`](#get-the-items-as-xpath-holds-them) you already have. Items are converted by type:
 
-| XPath value                                                  | JavaScript value                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------- |
-| `xs:string`, `xs:anyURI`, `xs:untypedAtomic`                 | `string`                                                      |
-| `xs:boolean`                                                 | `boolean`                                                     |
-| `xs:integer`, `xs:decimal`, `xs:double`, `xs:float`          | `number`                                                      |
-| `xs:date`, `xs:dateTime`, `xs:time` and the other date types | [`XMLGregorianCalendar`](/guide/xpath/dates)                  |
-| `xs:duration` and its two subtypes                           | [`Duration`](/guide/xpath/dates)                              |
-| `xs:hexBinary`, `xs:base64Binary`                            | `Uint8Array`                                                  |
-| `xs:QName`                                                   | `string`, such as `'fn:abs'`                                  |
-| An element, attribute or other node                          | `XdmNode`                                                     |
-| A map                                                        | `Map`                                                         |
-| An array                                                     | `Array`                                                       |
-| A function                                                   | [`XdmFunction`](/guide/xpath/maps-arrays#work-with-functions) |
+| XPath value                                                  | JavaScript value                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `xs:string`, `xs:anyURI`, `xs:untypedAtomic`                 | `string`                                                                                 |
+| `xs:boolean`                                                 | `boolean`                                                                                |
+| `xs:integer`, `xs:decimal`, `xs:double`, `xs:float`          | `number`                                                                                 |
+| `xs:date`, `xs:dateTime`, `xs:time` and the other date types | [`XMLGregorianCalendar`](/guide/xpath/dates)                                             |
+| `xs:duration` and its two subtypes                           | [`Duration`](/guide/xpath/dates)                                                         |
+| `xs:hexBinary`, `xs:base64Binary`                            | `Uint8Array`                                                                             |
+| `xs:QName`                                                   | [`QName`](/guide/writing/#name-elements-and-attributes-with-a-qname), with its namespace |
+| An element, attribute or other node                          | `XdmNode`                                                                                |
+| A map                                                        | `Map`                                                                                    |
+| An array                                                     | `Array`                                                                                  |
+| A function                                                   | [`XdmFunction`](/guide/xpath/maps-arrays#work-with-functions)                            |
 
 Two rows need care:
 
@@ -150,8 +151,9 @@ Two rows need care:
 
 ## Get the items as XPath holds them
 
-`evaluate` performs no conversion. It returns an `XdmValue`, an array of the items themselves. A node is an `XdmNode`,
-as with `selectNodes`. An atomic value is an `XdmAtomicValue`, which holds the value together with its XPath type.
+`evaluate` performs no conversion. It returns an `XdmValue`, the sequence of the items themselves. A node is an
+`XdmNode`, as with `selectNodes`. An atomic value is an `XdmAtomicValue`, which holds the value together with its XPath
+type.
 
 ```ts twoslash
 import { isAtomicValue, isNode } from '@exemplarjs/xdm';
@@ -165,6 +167,22 @@ for (const item of compiler.compile('(//book[1]/title, 42, "in stock")').evaluat
 // xs:string in stock
 ```
 
+Read an `XdmValue` with `length`, `at()` and `for…of`, or copy its items into an array with `toArray()`:
+
+```ts twoslash
+import { isNode } from '@exemplarjs/xdm';
+
+const titles = compiler.compile('//book/title').evaluate(doc);
+titles.length; // 3
+const last = titles.at(-1);
+if (last !== undefined && isNode(last)) console.log(last.stringValue); // Cosmos
+const nodes = titles.toArray().filter(isNode);
+nodes.map((title) => title.stringValue); // ['Dune', 'Emma', 'Cosmos']
+```
+
+The nodes of a result are made as they are read, so reading the same item twice gives two `XdmNode` objects for the one
+node. Compare nodes with `isSameNode`, not `===`.
+
 Use it in three cases:
 
 - The XPath type matters. `evaluateJS` returns `1`, `1.0` and `1e0` all as the number `1`; `evaluate` distinguishes an
@@ -172,8 +190,6 @@ Use it in three cases:
 - A number is too large or too precise for a JavaScript `number`. An `XdmAtomicValue` holds an integer as a `bigint`.
 - The result is passed to another expression unchanged. Any item from `evaluate` is accepted as the value of a
   [variable](/guide/xpath/variables).
-
-`select` takes the same arguments and returns an iterator over the items.
 
 ## Large and exact numbers
 
@@ -231,6 +247,35 @@ add one for `xs:integer` as well to treat integers differently.
 `0.333333333333333333` for `1 div 3`, a decimal kept to eighteen places.
 :::
 
+## Format numbers
+
+`format-number` writes a number by a _picture_, in which `0` is a digit that is always written and `#` one that is
+written only when needed:
+
+```ts twoslash
+compiler.compile('format-number(1234.5, "#,##0.00")').evaluateString(); // '1,234.50'
+compiler.compile('format-number(0.175, "0.0%")').evaluateString(); // '17.5%'
+```
+
+The characters used are those of a _decimal format_. The compiler's `decimalFormat` option changes the default one, and
+`decimalFormats` adds named ones for the function's third argument. The characters apply to the picture as well as to
+the output:
+
+```ts twoslash
+import { XPathCompiler } from '@exemplarjs/xpath';
+
+const european = new XPathCompiler({
+  decimalFormat: { decimalSeparator: ',', groupingSeparator: '.' },
+  decimalFormats: { swiss: { groupingSeparator: '’' } },
+});
+
+european.compile('format-number(1234.5, "#.##0,00")').evaluateString(); // '1.234,50'
+european.compile('format-number(1234.5, "#’##0.00", "swiss")').evaluateString(); // '1’234.50'
+```
+
+A decimal format can also set `minusSign`, `percent`, `perMille`, `zeroDigit`, `digit`, `patternSeparator`,
+`exponentSeparator`, `infinity` and `notANumber`. Properties left out keep their usual characters.
+
 ## Binary values
 
 XPath has two binary types, `xs:hexBinary` and `xs:base64Binary`, which differ only in their text form.
@@ -248,14 +293,15 @@ The `Uint8Array` is a copy, so writing to it does not affect the XPath value.
 
 ## What each method does with no items, or several
 
-| Method                               | No items | More than one item                                                      |
-| ------------------------------------ | -------- | ----------------------------------------------------------------------- |
-| `evaluateString`                     | `''`     | Throws an `XPathException`, code `XPTY0004`                             |
-| `evaluateNumber`                     | `NaN`    | Throws an `XPathException`, code `XPTY0004`                             |
-| `evaluateBoolean`                    | `false`  | `true` when the first item is a node; otherwise throws, code `FORG0006` |
-| `evaluateStrings`, `evaluateNumbers` | `[]`     | One entry for each                                                      |
-| `selectNodes`                        | `[]`     | One node for each; throws, code `XPTY0004`, if any item is not a node   |
-| `evaluateJS`, `evaluate`             | `[]`     | One entry for each                                                      |
+| Method                               | No items                  | More than one item                                                      |
+| ------------------------------------ | ------------------------- | ----------------------------------------------------------------------- |
+| `evaluateString`                     | `''`                      | Throws an `XPathException`, code `XPTY0004`                             |
+| `evaluateNumber`                     | `NaN`                     | Throws an `XPathException`, code `XPTY0004`                             |
+| `evaluateBoolean`                    | `false`                   | `true` when the first item is a node; otherwise throws, code `FORG0006` |
+| `evaluateStrings`, `evaluateNumbers` | `[]`                      | One entry for each                                                      |
+| `selectNodes`                        | `[]`                      | One node for each; throws, code `XPTY0004`, if any item is not a node   |
+| `evaluateJS`                         | `[]`                      | One entry for each                                                      |
+| `evaluate`                           | An `XdmValue` of length 0 | One item for each                                                       |
 
 Maps, arrays and functions have no string value, so `evaluateString` and `evaluateStrings` throw an `XPathException`
 with the code `FOTY0014` for them. `evaluateNumber` and `evaluateNumbers` throw for maps and functions, with the code
@@ -263,7 +309,7 @@ with the code `FOTY0014` for them. `evaluateNumber` and `evaluateNumbers` throw 
 
 ## Results that wait for documents
 
-Every method except `select` has an asynchronous counterpart whose name ends in `Async`, such as
+Every method has an asynchronous counterpart whose name ends in `Async`, such as
 `evaluateStringsAsync` and `selectNodesAsync`, which returns a promise. They are needed only when an expression reads
 documents over the network; see
 [Reading documents and collections](/guide/xpath/resources#read-over-the-network).
